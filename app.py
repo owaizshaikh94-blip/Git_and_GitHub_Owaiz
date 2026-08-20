@@ -18,6 +18,32 @@ collection = db["submissions"]
 # Task 1: API route
 @app.route("/api")
 def api():
+
+# Task 3: To-Do API
+@app.route("/submittodoitem", methods=["POST"])
+def submit_todo_item():
+    try:
+        data = request.get_json(silent=True) or request.form
+
+        item_name = data.get("itemName")
+        item_description = data.get("itemDescription")
+
+        if not item_name or not item_description:
+            return jsonify({
+                "error": "itemName and itemDescription are required"
+            }), 400
+
+        collection.insert_one({
+            "itemName": item_name,
+            "itemDescription": item_description
+        })
+
+        return jsonify({
+            "message": "To-Do item submitted successfully"
+        }), 201
+
+    except Exception as e:
+        return jsonify({"error": str(e)}), 500
     try:
         with open("data.json", "r") as file:
             data = json.load(file)
